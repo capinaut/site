@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capinaut: open-source fundamental research workspace</title>
+<meta name="description" content="Capinaut is an open-source, local-first workspace for fundamental equity research. It drives the agent you already pay for, cites every figure to its source, and leaves every thesis for you to sign.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Capinaut">
+<meta property="og:description" content="An open-source, local-first workspace for fundamental research, driven by your own agent.">
+<meta property="og:url" content="https://capinaut.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://capinaut.com/">
+<style>
+  :root {
+    --bg: #f6f2ea;
+    --surface: #fffdf8;
+    --ink: #14211f;
+    --muted: #4f5d5a;
+    --line: #ddd5c6;
+    --accent: #0f5a5f;
+    --brass: #b07d1e;
+    --brass-soft: #f3e3bf;
+    --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1716;
+      --surface: #13201f;
+      --ink: #ece6da;
+      --muted: #a5b0ac;
+      --line: #263634;
+      --accent: #6cc3c0;
+      --brass: #e2b55a;
+      --brass-soft: #2c2616;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.6 var(--sans);
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 20px/1 var(--serif); letter-spacing: .01em; }
+  .brand svg { width: 30px; height: 30px; }
+  nav a { margin-left: 22px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+
+  .hero { padding: 64px 0 56px; border-bottom: 1px solid var(--line); }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--brass-soft); color: var(--ink);
+    font-size: 13px; letter-spacing: .02em;
+  }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); }
+  h1 {
+    font: 600 clamp(36px, 6vw, 60px)/1.08 var(--serif);
+    letter-spacing: -.01em;
+    margin: 22px 0 20px;
+    max-width: 14ch;
+  }
+  .lede { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 40em; margin: 0 0 30px; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border-radius: 8px;
+    font-weight: 600; font-size: 15px; text-decoration: none;
+    border: 1px solid var(--line); color: var(--ink); background: var(--surface);
+  }
+  .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn:hover { filter: brightness(1.06); }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  h2 { font: 600 28px/1.2 var(--serif); margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 30px; max-width: 42em; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 20px; }
+  .card h3 { font: 600 19px/1.3 var(--serif); margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .cite {
+    font: 13px/1.5 var(--mono); color: var(--muted);
+    margin-top: 14px; padding: 10px 12px; border-radius: 8px;
+    background: var(--bg); border: 1px dashed var(--line);
+    overflow-wrap: anywhere;
+  }
+  .cite b { color: var(--brass); font-weight: 600; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+  .steps li::before {
+    content: counter(s); display: grid; place-items: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid var(--brass); color: var(--brass); font: 600 14px/1 var(--sans);
+  }
+  .steps strong { display: block; }
+  .steps span { color: var(--muted); }
+
+  .principles { columns: 2; column-gap: 40px; padding: 0; margin: 0; list-style: none; }
+  .principles li { break-inside: avoid; padding: 0 0 14px 22px; position: relative; color: var(--muted); }
+  .principles li::before { content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--brass); }
+  .principles strong { color: var(--ink); }
+
+  footer { padding: 36px 0 56px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 10px; max-width: 52em; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 16px; }
+    nav a:not(.gh) { display: none; }
+    .hero { padding: 40px 0 44px; }
+    .grid { grid-template-columns: 1fr; }
+    .principles { columns: 1; }
+    section { padding: 44px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Capinaut home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#0f2a2e"/><circle cx="32" cy="32" r="21" fill="none" stroke="#e8b04a" stroke-width="2.5" opacity=".55"/><path d="M32 9 39 32 32 55 25 32Z" fill="#f4efe6"/><path d="M32 9 39 32H25Z" fill="#e8b04a"/><circle cx="32" cy="32" r="3.2" fill="#0f2a2e"/></svg>
+      Capinaut
+    </a>
+    <nav>
+      <a href="#what">What it is</a>
+      <a href="#data">Open data</a>
+      <a class="gh" href="https://github.com/capinaut/workspace">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <span class="status">Founding spec published · building v1</span>
+    <h1>Research companies with an agent you can check.</h1>
+    <p class="lede">Capinaut is an <strong>open-source, local-first workspace for fundamental equity research</strong>. It runs on your own machines and drives the agent you already pay for, Claude Code or Codex. Every figure links back to its source, every calculation can be re-run, and no thesis goes live until you sign it.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/capinaut/workspace">Read the spec on GitHub</a>
+      <a class="btn" href="https://github.com/capinaut/workspace/blob/main/GLOSSARY.md">Browse the glossary</a>
+    </div>
+  </div>
+
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="sub">A plain agent chat is a good start. Capinaut adds what an analyst needs to trust and reuse the work.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Citations you can click</h3>
+        <p>Every footnote is checked against the data provider, and opens the filing at the cited page or passage, with the original beside any translation.</p>
+        <div class="cite">Net interest income rose 18% <b>[^s4]</b><br>[^s4]: filing · as filed · Annual report 2025 · p. 41</div>
+      </div>
+      <div class="card">
+        <h3>Calculations you can re-run</h3>
+        <p>Figures the agent derives are recorded with their formula and cited inputs. Change an input and everything that depends on it updates.</p>
+      </div>
+      <div class="card">
+        <h3>Theses you sign</h3>
+        <p>The agent proposes a verdict, valuation, pillars, catalysts and kill criteria. It goes live only when you sign it, and every version is kept.</p>
+      </div>
+      <div class="card">
+        <h3>Monitoring that comes to you</h3>
+        <p>New filings, prices and your own field notes are checked against each signed thesis. What matters lands in your inbox as a proposed update.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>Your agent, your machines, your data</h2>
+    <p class="sub">Capinaut never hosts your work and never touches your harness login.</p>
+    <ol class="steps">
+      <li><div><strong>Bring your own harness.</strong><span>Capinaut runs the official Claude Code or Codex you are already signed in to, within each vendor's terms.</span></div></li>
+      <li><div><strong>Keep everything local.</strong><span>Your dossiers, models and theses live on your own computers and sync between your devices. There is no account to create.</span></div></li>
+      <li><div><strong>Take it with you.</strong><span>Pair your phone to review proposed updates, read your research and dictate field notes, even offline.</span></div></li>
+    </ol>
+  </section>
+
+  <section id="data">
+    <h2>Open data, from any provider</h2>
+    <p class="sub">Capinaut reads market data through the <strong>Capinaut Data Provider Protocol</strong>, an open contract built on MCP. Anyone can implement it for their market, and every fact, passage and price carries its source.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Capinaut EDGAR</h3>
+        <p>A free reference provider for US SEC filings and financial facts, included out of the box.</p>
+      </div>
+      <div class="card">
+        <h3>Your own sources</h3>
+        <p>Connect any conforming provider, or write one. Plugins add importers, exporters, model backends and views.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="principles">
+    <h2>Principles</h2>
+    <ul class="principles">
+      <li><strong>Apache-2.0, for good.</strong> Contributions under the DCO, no CLA.</li>
+      <li><strong>No telemetry.</strong> No tracking, no referral links.</li>
+      <li><strong>Your credentials stay yours.</strong> Harness logins never leave the vendor's own app.</li>
+      <li><strong>Agent proposes, analyst signs.</strong> Nothing the agent writes becomes your view without you.</li>
+      <li><strong>Provenance is mandatory.</strong> Numbers come from data or recorded calculations, never from the model's memory.</li>
+      <li><strong>Extensible from day one.</strong> Our own features ship as plugins, on the same API you get.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Capinaut is maintained by the team behind <a href="https://ceewire.com">CEEWire</a>, which sells an optional paid data provider for Central and Eastern Europe and Turkey. Capinaut works fully without it.</p>
+    <p>Not affiliated with Anthropic or OpenAI. Claude Code and Codex are trademarks of their owners.</p>
+    <p>Contact: <a href="mailto:hello@capinaut.com">hello@capinaut.com</a> · <a href="https://github.com/capinaut/workspace">github.com/capinaut</a></p>
+  </footer>
+</div>
+</body>
+</html>

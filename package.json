@@ -1,0 +1,10 @@
+{
+  "name": "capinaut-site",
+  "private": true,
+  "type": "module",
+  "description": "capinaut.com: the Capinaut project's holding page",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "cf": "^1.0.0-rc.7"
+  }
+}
