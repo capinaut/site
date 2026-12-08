@@ -3,219 +3,504 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capinaut: open-source fundamental research workspace</title>
-<meta name="description" content="Capinaut is an open-source, local-first workspace for fundamental equity research. It drives the agent you already pay for, cites every figure to its source, and leaves every thesis for you to sign.">
+<title>Capinaut: research in quiet</title>
+<meta name="description" content="Capinaut is an open-source, local-first workspace for fundamental equity research. No tickers, no nudges, no noise: just companies, their sources, and the time to think.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Capinaut">
 <meta property="og:description" content="An open-source, local-first workspace for fundamental research, driven by your own agent.">
 <meta property="og:url" content="https://capinaut.com/">
 <meta property="og:type" content="website">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://capinaut.com/">
+<link rel="preload" href="fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/eb-garamond-latin-wght-normal.woff2) format("woff2"); }
+  @font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400 800; font-display: swap; src: url(fonts/eb-garamond-latin-wght-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+
+  /* Art direction: Plein Air. Impressionist water and light, public-domain paintings in /art. */
   :root {
-    --bg: #f6f2ea;
-    --surface: #fffdf8;
-    --ink: #14211f;
-    --muted: #4f5d5a;
-    --line: #ddd5c6;
-    --accent: #0f5a5f;
-    --brass: #b07d1e;
-    --brass-soft: #f3e3bf;
-    --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: "EB Garamond", "Iowan Old Style", Garamond, Georgia, serif;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --bg: #f7f7f5; --surface: #ffffff; --ink: #17181a; --muted: #5d6168; --line: #e3e3de;
+    --accent: #1f3a5f; --mark: #dbe7f3; --veil: 247,247,245;
+    --art-hero: url(art/a-hero.webp); --pos-hero: 60% 55%;
+    --art-1: url(art/a-1.webp); --art-2: url(art/a-2.webp); --art-3: url(art/a-3.webp); --art-4: url(art/a-4.webp);
+    --art-end: url(art/a-end.webp); --pos-end: 50% 40%;
+    --art-demo: url(art/a-demo.webp); --pos-demo: 50% 45%;
+    --art-how: url(art/a-how.webp); --pos-how: 50% 60%;
+    --c-hero: "Claude Monet, Impression, Sunrise (1872)";
+    --c-1: "Claude Monet, Water Lilies (1906)";
+    --c-2: "Alfred Sisley, Flood at Port-Marly (1872)";
+    --c-3: "Camille Pissarro, The Boulevard Montmartre at Night (1897)";
+    --c-4: "Claude Monet, Vétheuil, Sunset (1901)";
+    --c-end: "Claude Monet, The Houses of Parliament, Sunset (1903)";
+    --c-demo: "Claude Monet, Morning on the Seine near Giverny (1897)";
+    --c-how: "Alfred Sisley, Snow at Louveciennes (1878)";
   }
+  /* Dark: a dimmed gallery. Paintings stay as painted. Follows the OS unless
+     the root carries data-theme="light" or "dark". */
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0d1716;
-      --surface: #13201f;
-      --ink: #ece6da;
-      --muted: #a5b0ac;
-      --line: #263634;
-      --accent: #6cc3c0;
-      --brass: #e2b55a;
-      --brass-soft: #2c2616;
+    :root:not([data-theme="light"]) {
+      --bg: #101213; --surface: #181b1d; --ink: #ecebe6; --muted: #a3a7ab; --line: #2a2e31;
+      --accent: #a9c4e4; --mark: #233243; --veil: 16,18,19;
     }
   }
+  :root[data-theme="dark"] {
+    --bg: #101213; --surface: #181b1d; --ink: #ecebe6; --muted: #a3a7ab; --line: #2a2e31;
+    --accent: #a9c4e4; --mark: #233243; --veil: 16,18,19;
+  }
+
+
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 17px/1.6 var(--sans);
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    transition: background-color .4s ease, color .4s ease;
   }
-  a { color: var(--accent); text-underline-offset: 3px; }
-  a:hover { text-decoration-thickness: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  header.top {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 22px 0;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 20px/1 var(--serif); letter-spacing: .01em; }
-  .brand svg { width: 30px; height: 30px; }
-  nav a { margin-left: 22px; color: var(--muted); text-decoration: none; font-size: 15px; }
-  nav a:hover { color: var(--ink); }
+  a { color: inherit; }
+  img, svg { display: block; }
+  .wrap { max-width: 1152px; margin: 0 auto; padding: 0 24px; }
+  .serif { font-family: var(--serif); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .hero { padding: 64px 0 56px; border-bottom: 1px solid var(--line); }
-  .status {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 12px; border-radius: 999px;
-    background: var(--brass-soft); color: var(--ink);
-    font-size: 13px; letter-spacing: .02em;
-  }
-  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brass); }
-  h1 {
-    font: 600 clamp(36px, 6vw, 60px)/1.08 var(--serif);
-    letter-spacing: -.01em;
-    margin: 22px 0 20px;
-    max-width: 14ch;
-  }
-  .lede { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 40em; margin: 0 0 30px; }
-  .lede strong { color: var(--ink); font-weight: 600; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; margin: 0; }
+  h2 { font-size: clamp(36px, 5vw, 50px); line-height: 1.08; }
+  h3 { font: 500 18px/1.35 var(--sans); letter-spacing: -.01em; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 38em; margin: 14px 0 0; }
+
+  /* Buttons: pill glass, after the reference */
   .btn {
-    display: inline-block; padding: 11px 18px; border-radius: 8px;
-    font-weight: 600; font-size: 15px; text-decoration: none;
-    border: 1px solid var(--line); color: var(--ink); background: var(--surface);
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px;
+    border-radius: 999px; font: 500 14px/1 var(--sans); text-decoration: none; white-space: nowrap;
+    transition: transform .15s ease, background-color .2s ease;
   }
-  .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-  .btn:hover { filter: brightness(1.06); }
-
-  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
-  h2 { font: 600 28px/1.2 var(--serif); margin: 0 0 8px; }
-  .sub { color: var(--muted); margin: 0 0 30px; max-width: 42em; }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 20px; }
-  .card h3 { font: 600 19px/1.3 var(--serif); margin: 0 0 6px; }
-  .card p { margin: 0; color: var(--muted); font-size: 16px; }
-  .cite {
-    font: 13px/1.5 var(--mono); color: var(--muted);
-    margin-top: 14px; padding: 10px 12px; border-radius: 8px;
-    background: var(--bg); border: 1px dashed var(--line);
-    overflow-wrap: anywhere;
+  .btn:active { transform: scale(.98); }
+  .btn.dark {
+    background: rgba(12,14,18,.88); color: #fff;
+    box-shadow: 0 3px 9px rgba(15,23,42,.10), inset 1px 1px 0 rgba(255,255,255,.22), inset -1px -1px 0 rgba(255,255,255,.10), inset -4px -4px 9px rgba(15,23,42,.2);
   }
-  .cite b { color: var(--brass); font-weight: 600; }
-
-  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-  .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
-  .steps li::before {
-    content: counter(s); display: grid; place-items: center;
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 1.5px solid var(--brass); color: var(--brass); font: 600 14px/1 var(--sans);
+  .btn.dark:hover { background: rgba(12,14,18,.95); }
+  .glass {
+    background: rgba(255,255,255,.55); color: #1d1f22;
+    -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow: 0 2px 10px rgba(15,23,42,.08), inset 0 0 0 1px rgba(255,255,255,.55), inset 1px 1px 0 rgba(255,255,255,.7);
   }
-  .steps strong { display: block; }
-  .steps span { color: var(--muted); }
+  .glass.btn:hover { background: rgba(255,255,255,.72); }
+  .btn.sm { height: 32px; padding: 0 14px; font-size: 13.5px; }
 
-  .principles { columns: 2; column-gap: 40px; padding: 0; margin: 0; list-style: none; }
-  .principles li { break-inside: avoid; padding: 0 0 14px 22px; position: relative; color: var(--muted); }
-  .principles li::before { content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--brass); }
-  .principles strong { color: var(--ink); }
+  /* Floating navigation */
+  .nav { position: fixed; inset: 16px 16px auto; z-index: 50; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  .nav > * { pointer-events: auto; }
+  .brand { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 8px; border-radius: 999px; text-decoration: none; color: #15171a; }
+  .brand svg { width: 28px; height: 28px; }
+  .brand span { font: 400 25px/1 var(--serif); letter-spacing: -.01em; }
+  .links { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 22px; }
+  .links a.t { height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; font: 500 13.5px/1 var(--sans); color: inherit; text-decoration: none; }
+  .links a.t:hover { background: rgba(20,22,26,.06); }
+  .links .btn { margin-left: 6px; }
+  /* At the top of the page the nav glass dissolves into the painting; it
+     fades back in over the first 120px of scroll. CSS only: browsers without
+     scroll-driven animations keep the glass at all times. */
+  @supports (animation-timeline: scroll()) {
+    .nav .glass { animation: nav-glass linear both; animation-timeline: scroll(root); animation-range: 0 120px; }
+    @keyframes nav-glass {
+      from { background-color: transparent; box-shadow: none; -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); color: var(--ink); }
+    }
+  }
 
-  footer { padding: 36px 0 56px; color: var(--muted); font-size: 14px; }
-  footer p { margin: 0 0 10px; max-width: 52em; }
+  /* Hero */
+  .frame { padding: 8px; }
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden; border-radius: 28px;
+    min-height: calc(100svh - 16px); display: flex; align-items: center;
+    padding: 160px 24px 120px;
+  }
+  .art { background: var(--bg) center / cover no-repeat; }
+  .hero.art { background-image: var(--art-hero); background-position: var(--pos-hero); }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(100deg, rgba(var(--veil), .78) 0%, rgba(var(--veil), .5) 38%, rgba(var(--veil), 0) 72%);
+  }
+  .hero .inner { width: 100%; max-width: 1152px; margin: 0 auto; }
+  .status { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 999px; font: 500 12.5px/1 var(--sans); letter-spacing: .01em; }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #3f8f6b; box-shadow: 0 0 0 3px rgba(63,143,107,.18); }
+  .hero h1 { font-size: clamp(54px, 9vw, 104px); line-height: .98; letter-spacing: -.025em; margin: 26px 0 0; color: var(--ink); }
+  .hero h1 em { font-style: italic; }
+  .hero .lede { font-size: clamp(17px, 1.7vw, 19px); line-height: 1.55; color: var(--ink); opacity: .82; max-width: 31em; margin: 26px 0 0; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+  .credit { position: absolute; right: 18px; bottom: 14px; font: italic 400 13px/1.3 var(--serif); color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.45); max-width: 70%; text-align: right; }
+  .credit.k-hero::after { content: var(--c-hero); }
+  .credit.k-1::after { content: var(--c-1); } .credit.k-2::after { content: var(--c-2); }
+  .credit.k-3::after { content: var(--c-3); } .credit.k-4::after { content: var(--c-4); }
+  .credit.k-end::after { content: var(--c-end); }
+  .credit.k-demo::after { content: var(--c-demo); } .credit.k-how::after { content: var(--c-how); }
 
+  /* Left out */
+  .leftout { padding-top: 72px; padding-bottom: 8px; text-align: center; }
+  .eyebrow { font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .struck { list-style: none; margin: 22px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 30px; max-width: 900px; }
+  .struck li { font: italic 400 clamp(20px, 2.4vw, 26px)/1.4 var(--serif); color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+  .leftout p { margin: 20px auto 0; color: var(--ink); font: 400 clamp(20px, 2.3vw, 24px)/1.45 var(--serif); max-width: 30em; }
+
+  section.block { padding-top: 112px; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 44px; }
+
+  /* Product mockups (shared atoms) */
+  .ui { font: 400 13px/1.5 var(--sans); color: #1d2024; }
+  .ui .mono { font-family: var(--mono); font-size: 11.5px; }
+  .ui .muted { color: #6a6f76; }
+  .card-ui { background: rgba(255,255,255,.93); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-radius: 14px; box-shadow: 0 18px 48px rgba(15,23,42,.18), 0 2px 6px rgba(15,23,42,.06), inset 0 0 0 1px rgba(255,255,255,.7); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; background: #f0f1f2; font: 500 11px/1 var(--sans); color: #3c4148; white-space: nowrap; }
+  .chip.ok::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #3f8f6b; }
+  .chip.draft::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #b8892d; }
+  sup.fn { font: 600 10px/1 var(--mono); color: var(--accent); background: var(--mark); padding: 2px 4px; border-radius: 4px; margin-left: 2px; vertical-align: 4px; }
+  .ui sup.fn { color: #1f3a5f; background: #dfe8f2; }
+  .ui .rd { font: 400 15.5px/1.65 var(--serif); color: #1b1d20; }
+
+  /* Demo */
+  .stage { position: relative; border-radius: 24px; overflow: hidden; padding: clamp(18px, 5vw, 64px); }
+  .stage.art { background-image: var(--art-demo); background-position: var(--pos-demo); }
+  .app { display: grid; grid-template-columns: 210px minmax(0, 1fr) 260px; min-height: 470px; overflow: hidden; }
+  .app aside { border-right: 1px solid #eceded; padding: 14px 10px; }
+  .app aside .h { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #8a8f95; padding: 6px 8px 10px; }
+  .doss { display: flex; flex-direction: column; gap: 2px; }
+  .doss div { padding: 8px; border-radius: 8px; }
+  .doss div.on { background: #eef0f2; }
+  .doss b { display: block; font-weight: 500; font-size: 13px; }
+  .doss span { font-size: 11.5px; color: #7a7f86; }
+  .app main { padding: 18px 26px 22px; border-right: 1px solid #eceded; min-width: 0; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .app main h4 { font: 400 24px/1.2 var(--serif); margin: 16px 0 4px; letter-spacing: -.01em; }
+  .app main .meta { font-size: 11.5px; color: #80858b; margin-bottom: 14px; }
+  .app main .rd p { margin: 0 0 12px; }
+  .calcline { margin-top: 6px; padding: 10px 12px; border-radius: 10px; background: #f6f7f8; border: 1px dashed #dfe2e5; }
+  .app .src { padding: 16px; background: #fbfbfa; }
+  .src .h { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #8a8f95; }
+  .src .doc { margin-top: 12px; padding: 14px; border-radius: 10px; background: #fff; border: 1px solid #ecedee; font: 400 12.5px/1.6 var(--serif); color: #4a4f55; }
+  .src mark { background: #fbecc4; color: #1b1d20; padding: 1px 0; }
+  .src .pg { margin-top: 10px; display: flex; justify-content: space-between; font-size: 11px; color: #8a8f95; }
+  .price-quiet { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eceded; font-size: 11.5px; color: #8a8f95; }
+  .caption { margin: 18px 4px 0; color: var(--muted); font: italic 400 18px/1.5 var(--serif); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); margin-top: 44px; }
+  .stats div { padding: 26px 22px 0 0; }
+  .stats b { display: block; font: 400 clamp(40px, 5vw, 56px)/1 var(--serif); letter-spacing: -.02em; }
+  .stats span { display: block; margin-top: 10px; color: var(--muted); font-size: 14.5px; max-width: 16em; }
+
+  /* Features */
+  .feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 28px; }
+  .panel { position: relative; aspect-ratio: 5 / 4; border-radius: 22px; overflow: hidden; display: grid; place-items: center; padding: 28px; }
+  .panel.p1 { background-image: var(--art-1); } .panel.p2 { background-image: var(--art-2); }
+  .panel.p3 { background-image: var(--art-3); } .panel.p4 { background-image: var(--art-4); }
+  .panel .card-ui { width: min(100%, 390px); padding: 16px 18px; }
+  .feat h3 { margin-top: 20px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; max-width: 34em; }
+  .pop { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f6f7f8; display: grid; gap: 3px; }
+  .pop a { color: #1f3a5f; font-weight: 500; text-decoration: none; font-size: 12px; }
+  .calc { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .calc td { padding: 6px 0; border-top: 1px solid #eeeff0; font-size: 12.5px; }
+  .calc td:last-child { text-align: right; font-family: var(--mono); font-size: 12px; }
+  .calc tr.res td { font-weight: 600; border-top: 1px solid #d9dcdf; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .kv { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; margin: 12px 0 14px; font-size: 12.5px; }
+  .kv dt { color: #80858b; } .kv dd { margin: 0; }
+  .mini { height: 28px; padding: 0 12px; border-radius: 999px; border: 0; font: 500 12px/1 var(--sans); background: #eef0f2; color: #1d2024; }
+  .mini.go { background: rgba(12,14,18,.9); color: #fff; }
+  .inbox { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .inbox li { padding: 10px 12px; border-radius: 10px; background: #f6f7f8; }
+  .inbox b { display: block; font-weight: 500; font-size: 12.5px; }
+  .inbox span { font-size: 11.5px; color: #6f747a; }
+
+  /* How */
+  .how { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+  .how .tall { position: sticky; top: 96px; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background-image: var(--art-how); background-position: var(--pos-how); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: grid; grid-template-columns: 72px 1fr; gap: 22px; padding: 26px 0; border-top: 1px solid var(--line); }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .list .n { font: 400 40px/1 var(--serif); color: var(--muted); }
+  .list p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .list p strong { color: var(--ink); font-weight: 500; }
+
+  /* Principles */
+  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin-top: 44px; }
+  .principles div { padding: 22px 0; border-top: 1px solid var(--line); }
+  .principles b { display: block; font: 400 22px/1.25 var(--serif); margin-bottom: 6px; }
+  .principles span { color: var(--muted); font-size: 15px; }
+
+  /* Closing */
+  .end { padding: 140px 8px 8px; }
+  .closing { position: relative; border-radius: 28px; overflow: hidden; background-image: var(--art-end); background-position: var(--pos-end); color: #fff; }
+  .closing::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,12,14,.15) 0%, rgba(10,12,14,.25) 45%, rgba(10,12,14,.72) 100%); }
+  .closing .inner { position: relative; max-width: 1152px; margin: 0 auto; padding: 120px 24px 28px; }
+  .closing h2 { color: #fff; font-size: clamp(42px, 6.4vw, 72px); max-width: 12em; text-shadow: 0 1px 24px rgba(0,0,0,.25); }
+  .closing .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+  .closing .btn.dark { background: #fff; color: #15171a; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
+  footer { margin-top: 180px; display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, .6fr)); gap: 32px; font-size: 13px; color: rgba(255,255,255,.86); }
+  footer h4 { margin: 0 0 10px; font: 500 12px/1 var(--sans); color: #fff; }
+  footer a { display: block; text-decoration: none; padding: 3px 0; color: rgba(255,255,255,.86); }
+  footer a:hover { color: #fff; }
+  footer p { margin: 0 0 8px; max-width: 40em; }
+  footer .brand { color: #fff; padding: 0; height: auto; margin-bottom: 14px; }
+  .closing .credit { position: static; display: block; text-align: left; max-width: none; margin-top: 36px; color: rgba(255,255,255,.7); text-shadow: none; }
+
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 180px minmax(0, 1fr); }
+    .app .src { display: none; }
+    .how { grid-template-columns: 1fr; }
+    .how .tall { position: relative; top: 0; aspect-ratio: 16 / 9; }
+    .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 720px) {
     .wrap { padding: 0 16px; }
-    nav a:not(.gh) { display: none; }
-    .hero { padding: 40px 0 44px; }
-    .grid { grid-template-columns: 1fr; }
-    .principles { columns: 1; }
-    section { padding: 44px 0; }
+    .links a.t { display: none; }
+    .hero { padding: 140px 16px 96px; align-items: flex-end; }
+    .hero::before { background: linear-gradient(180deg, rgba(var(--veil), .25) 0%, rgba(var(--veil), .7) 55%, rgba(var(--veil), .85) 100%); }
+    .app { grid-template-columns: 1fr; min-height: 0; }
+    .app aside { display: none; }
+    .app main { border-right: 0; padding: 16px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats div { padding-bottom: 22px; }
+    .feats { grid-template-columns: 1fr; gap: 44px; }
+    .panel { aspect-ratio: auto; min-height: 320px; padding: 18px; }
+    .principles { grid-template-columns: 1fr; }
+    .list li { grid-template-columns: 48px 1fr; gap: 14px; }
+    .list .n { font-size: 30px; }
+    .head { flex-direction: column; align-items: flex-start; }
+    section.block { padding-top: 88px; }
+    footer { grid-template-columns: 1fr 1fr; margin-top: 110px; }
+    footer > div:first-child { grid-column: 1 / -1; }
+    .credit { font-size: 11.5px; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="/" aria-label="Capinaut home">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#0f2a2e"/><circle cx="32" cy="32" r="21" fill="none" stroke="#e8b04a" stroke-width="2.5" opacity=".55"/><path d="M32 9 39 32 32 55 25 32Z" fill="#f4efe6"/><path d="M32 9 39 32H25Z" fill="#e8b04a"/><circle cx="32" cy="32" r="3.2" fill="#0f2a2e"/></svg>
-      Capinaut
-    </a>
-    <nav>
-      <a href="#what">What it is</a>
-      <a href="#data">Open data</a>
-      <a class="gh" href="https://github.com/capinaut/workspace">GitHub</a>
-    </nav>
-  </header>
 
-  <div class="hero">
-    <span class="status">Founding spec published · building v1</span>
-    <h1>Research companies with an agent you can check.</h1>
-    <p class="lede">Capinaut is an <strong>open-source, local-first workspace for fundamental equity research</strong>. It runs on your own machines and drives the agent you already pay for, Claude Code or Codex. Every figure links back to its source, every calculation can be re-run, and no thesis goes live until you sign it.</p>
-    <div class="actions">
-      <a class="btn primary" href="https://github.com/capinaut/workspace">Read the spec on GitHub</a>
-      <a class="btn" href="https://github.com/capinaut/workspace/blob/main/GLOSSARY.md">Browse the glossary</a>
-    </div>
+<nav class="nav" aria-label="Main">
+  <a class="brand glass" href="/" aria-label="Capinaut home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#0f2a2e"/><circle cx="32" cy="32" r="21" fill="none" stroke="#e8b04a" stroke-width="2.5" opacity=".55"/><path d="M32 9 39 32 32 55 25 32Z" fill="#f4efe6"/><path d="M32 9 39 32H25Z" fill="#e8b04a"/><circle cx="32" cy="32" r="3.2" fill="#0f2a2e"/></svg>
+    <span>Capinaut</span>
+  </a>
+  <div class="links glass">
+    <a class="t" href="#features">Product</a>
+    <a class="t" href="#how">How it runs</a>
+    <a class="t" href="#principles">Principles</a>
+    <a class="btn dark sm" href="https://github.com/capinaut/workspace">GitHub</a>
   </div>
+</nav>
 
-  <section id="what">
-    <h2>What it does</h2>
-    <p class="sub">A plain agent chat is a good start. Capinaut adds what an analyst needs to trust and reuse the work.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>Citations you can click</h3>
-        <p>Every footnote is checked against the data provider, and opens the filing at the cited page or passage, with the original beside any translation.</p>
-        <div class="cite">Net interest income rose 18% <b>[^s4]</b><br>[^s4]: filing · as filed · Annual report 2025 · p. 41</div>
+<div class="frame">
+  <header class="hero art">
+    <div class="inner">
+      <span class="status glass">Founding spec published · building v1</span>
+      <h1>Research <em>in quiet.</em></h1>
+      <p class="lede">Capinaut is an open-source, local-first workspace for fundamental research. No tickers, no nudges, no noise: just companies, their sources, and the time to think them through.</p>
+      <div class="actions">
+        <a class="btn glass" href="https://github.com/capinaut/workspace">Read the spec</a>
+        <a class="btn glass" href="https://github.com/capinaut/workspace/blob/main/GLOSSARY.md">Browse the glossary</a>
       </div>
-      <div class="card">
+    </div>
+    <span class="credit k-hero"></span>
+  </header>
+</div>
+
+<main>
+  <section class="leftout wrap" aria-labelledby="leftout-h">
+    <h2 id="leftout-h" class="eyebrow">What we left out</h2>
+    <ul class="struck">
+      <li>Live tickers</li><li>Red and green flashes</li><li>Buy buttons</li><li>Streaks and confetti</li><li>Trending lists</li><li>Price alerts at 3 a.m.</li><li>Referral links</li>
+    </ul>
+    <p>A good decision rarely comes from the screen that moves the most. Capinaut is built for reading, reasoning and writing things down.</p>
+  </section>
+
+  <section class="block wrap" id="demo" aria-labelledby="demo-h">
+    <div class="head">
+      <div>
+        <h2 id="demo-h">A reading room, not a trading floor</h2>
+        <p class="sub">Every company gets a dossier: notes your agent drafts, sources it cites, and the thesis you sign. The price is one fact among many, and never the first thing you see.</p>
+      </div>
+    </div>
+    <div class="stage art">
+      <div class="ui card-ui app" role="img" aria-label="Capinaut dossier view: a list of company dossiers, an evidence note with footnotes and a calculation, and the cited annual report passage beside it.">
+        <aside>
+          <div class="h">Dossiers</div>
+          <div class="doss">
+            <div class="on"><b>Meridian Water Co.</b><span>Thesis signed · v3</span></div>
+            <div><b>Halvard Industrial</b><span>Researching</span></div>
+            <div><b>Osterby Bank</b><span>Thesis signed · v1</span></div>
+            <div><b>Calder Foods</b><span>Watching</span></div>
+          </div>
+          <div class="price-quiet">Prices refresh at the close.<br>Nothing blinks.</div>
+        </aside>
+        <main>
+          <div class="crumbs"><span class="muted">Meridian Water Co. / Evidence notes</span><span class="chip ok">Agent · Claude Code · local</span></div>
+          <h4>How fast can the regulated asset base grow?</h4>
+          <div class="meta">Playbook: Regulated utilities · drafted by agent · awaiting your review</div>
+          <div class="rd">
+            <p>The regulator allows a real return of 3.2% on the regulated asset base<sup class="fn">s1</sup>, and the five-year business plan commits £1.9bn of capital spend<sup class="fn">s2</sup>.</p>
+            <p>At that pace the base compounds at about 6.1% a year in nominal terms, before any change to the allowed return.</p>
+          </div>
+          <div class="calcline mono muted">calc · rab_cagr = (rab_2030 / rab_2025)^(1/5) − 1 = 6.1% · inputs [s2] [s3]</div>
+          <div class="price-quiet">Last close 1,284p · 5 Dec 2026 · end of day</div>
+        </main>
+        <div class="src">
+          <div class="h">Source · s2</div>
+          <div class="doc">… over the period to 2030 the Group expects to invest <mark>£1.9bn in its network, of which £1.1bn is enhancement expenditure</mark> agreed with the regulator as part of the final determination …</div>
+          <div class="pg"><span>Annual report 2025 · as filed</span><span>p. 41</span></div>
+        </div>
+      </div>
+      <span class="credit k-demo"></span>
+    </div>
+    <p class="caption">Illustrative company and figures.</p>
+
+    <div class="stats">
+      <div><b>0</b><span>trackers, ads or referral links</span></div>
+      <div><b>0</b><span>accounts to create; your work stays on your machines</span></div>
+      <div><b>1</b><span>signature, yours, before any thesis goes live</span></div>
+      <div><b>Apache-2.0</b><span>open source, for good</span></div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="features" aria-labelledby="features-h">
+    <div class="head">
+      <div>
+        <h2 id="features-h">What it does</h2>
+        <p class="sub">A plain agent chat is a good start. Capinaut adds what an analyst needs to trust the work, and to come back to it calmly.</p>
+      </div>
+    </div>
+    <div class="feats">
+      <article class="feat">
+        <div class="panel art p1">
+          <div class="ui card-ui">
+            <div class="rd">Net interest income rose 18%<sup class="fn">s4</sup>, helped by deposit repricing rather than loan growth.</div>
+            <div class="pop">
+              <span class="mono muted">[^s4] filing · as filed</span>
+              <span>Annual report 2025 · Note 7 · p. 41</span>
+              <a href="#features">Open at passage →</a>
+            </div>
+          </div>
+          <span class="credit k-1"></span>
+        </div>
+        <h3>Citations you can click</h3>
+        <p>Every footnote is checked against the data provider and opens the filing at the cited page or passage, with the original beside any translation.</p>
+      </article>
+      <article class="feat">
+        <div class="panel art p2">
+          <div class="ui card-ui">
+            <div class="row"><b style="font-weight:500">Free cash flow yield</b><span class="chip">recorded calc</span></div>
+            <table class="calc">
+              <tr><td>Operating cash flow <sup class="fn">s5</sup></td><td>412.0</td></tr>
+              <tr><td>Capital expenditure <sup class="fn">s5</sup></td><td>−188.5</td></tr>
+              <tr><td>Market value <sup class="fn">p1</sup></td><td>3,960.0</td></tr>
+              <tr class="res"><td>FCF yield</td><td>5.6%</td></tr>
+            </table>
+          </div>
+          <span class="credit k-2"></span>
+        </div>
         <h3>Calculations you can re-run</h3>
         <p>Figures the agent derives are recorded with their formula and cited inputs. Change an input and everything that depends on it updates.</p>
-      </div>
-      <div class="card">
+      </article>
+      <article class="feat">
+        <div class="panel art p3">
+          <div class="ui card-ui">
+            <div class="row"><b style="font-weight:500">Thesis · Osterby Bank</b><span class="chip draft">v2 proposed</span></div>
+            <dl class="kv">
+              <dt>Verdict</dt><dd>Hold</dd>
+              <dt>Pillars</dt><dd>Deposit franchise · Cost discipline · Capital return</dd>
+              <dt>Kill criteria</dt><dd>CET1 below 14% for two quarters</dd>
+            </dl>
+            <div class="row"><span class="muted" style="font-size:11.5px">Nothing goes live until you sign</span><span><button class="mini" type="button" tabindex="-1">Compare</button> <button class="mini go" type="button" tabindex="-1">Sign v2</button></span></div>
+          </div>
+          <span class="credit k-3"></span>
+        </div>
         <h3>Theses you sign</h3>
         <p>The agent proposes a verdict, valuation, pillars, catalysts and kill criteria. It goes live only when you sign it, and every version is kept.</p>
-      </div>
-      <div class="card">
+      </article>
+      <article class="feat">
+        <div class="panel art p4">
+          <div class="ui card-ui">
+            <div class="row"><b style="font-weight:500">Inbox</b><span class="muted" style="font-size:11.5px">2 proposed updates</span></div>
+            <ul class="inbox">
+              <li><b>Interim results filed · Halvard Industrial</b><span>Touches pillar 2, order backlog. Update proposed.</span></li>
+              <li><b>Field note · Calder Foods</b><span>Checked against thesis v1. No change suggested.</span></li>
+            </ul>
+          </div>
+          <span class="credit k-4"></span>
+        </div>
         <h3>Monitoring that comes to you</h3>
-        <p>New filings, prices and your own field notes are checked against each signed thesis. What matters lands in your inbox as a proposed update.</p>
+        <p>New filings, prices and your own field notes are checked against each signed thesis. Only what matters lands in your inbox, as a proposed update.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block wrap" id="how" aria-labelledby="how-h">
+    <div class="how">
+      <div class="tall art" role="presentation"><span class="credit k-how"></span></div>
+      <div>
+        <h2 id="how-h">Your agent, your machines, your data</h2>
+        <p class="sub">Capinaut never hosts your work and never touches your harness login.</p>
+        <ol class="list" style="margin-top:36px">
+          <li><span class="n">i</span><p><strong>Bring your own harness.</strong> Capinaut runs the official Claude Code or Codex you are already signed in to, within each vendor's terms.</p></li>
+          <li><span class="n">ii</span><p><strong>Keep everything local.</strong> Your dossiers, models and theses live on your own computers and sync between your devices. There is no account to create.</p></li>
+          <li><span class="n">iii</span><p><strong>Take it with you.</strong> Pair your phone to review proposed updates, read your research and dictate field notes, even offline.</p></li>
+          <li><span class="n">iv</span><p><strong>Open data, from any provider.</strong> Market data arrives through the Capinaut Data Provider Protocol, an open contract built on MCP. Capinaut SEC, a free provider for US filings, is included; anyone can write one for their market.</p></li>
+        </ol>
       </div>
     </div>
   </section>
 
-  <section id="how">
-    <h2>Your agent, your machines, your data</h2>
-    <p class="sub">Capinaut never hosts your work and never touches your harness login.</p>
-    <ol class="steps">
-      <li><div><strong>Bring your own harness.</strong><span>Capinaut runs the official Claude Code or Codex you are already signed in to, within each vendor's terms.</span></div></li>
-      <li><div><strong>Keep everything local.</strong><span>Your dossiers, models and theses live on your own computers and sync between your devices. There is no account to create.</span></div></li>
-      <li><div><strong>Take it with you.</strong><span>Pair your phone to review proposed updates, read your research and dictate field notes, even offline.</span></div></li>
-    </ol>
-  </section>
-
-  <section id="data">
-    <h2>Open data, from any provider</h2>
-    <p class="sub">Capinaut reads market data through the <strong>Capinaut Data Provider Protocol</strong>, an open contract built on MCP. Anyone can implement it for their market, and every fact, passage and price carries its source.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>Capinaut SEC</h3>
-        <p>A free reference provider for US SEC filings and financial facts, included out of the box.</p>
-      </div>
-      <div class="card">
-        <h3>Your own sources</h3>
-        <p>Connect any conforming provider, or write one. Plugins add importers, exporters, model backends and views.</p>
-      </div>
+  <section class="block wrap" id="principles" aria-labelledby="principles-h">
+    <h2 id="principles-h">Principles</h2>
+    <div class="principles">
+      <div><b>Agent proposes, analyst signs.</b><span>Nothing the agent writes becomes your view without you.</span></div>
+      <div><b>Provenance is mandatory.</b><span>Numbers come from data or recorded calculations, never from the model's memory.</span></div>
+      <div><b>No telemetry.</b><span>No tracking, no referral links, no engagement metrics to optimise.</span></div>
+      <div><b>Your credentials stay yours.</b><span>Harness logins never leave the vendor's own app.</span></div>
+      <div><b>Apache-2.0, for good.</b><span>Contributions under the DCO, no CLA.</span></div>
+      <div><b>Extensible from day one.</b><span>Our own features ship as plugins, on the same API you get.</span></div>
     </div>
   </section>
+</main>
 
-  <section id="principles">
-    <h2>Principles</h2>
-    <ul class="principles">
-      <li><strong>Apache-2.0, for good.</strong> Contributions under the DCO, no CLA.</li>
-      <li><strong>No telemetry.</strong> No tracking, no referral links.</li>
-      <li><strong>Your credentials stay yours.</strong> Harness logins never leave the vendor's own app.</li>
-      <li><strong>Agent proposes, analyst signs.</strong> Nothing the agent writes becomes your view without you.</li>
-      <li><strong>Provenance is mandatory.</strong> Numbers come from data or recorded calculations, never from the model's memory.</li>
-      <li><strong>Extensible from day one.</strong> Our own features ship as plugins, on the same API you get.</li>
-    </ul>
+<div class="end">
+  <section class="closing art" aria-labelledby="end-h">
+    <div class="inner">
+      <h2 id="end-h">Read slowly. Decide deliberately.</h2>
+      <div class="actions">
+        <a class="btn dark" href="https://github.com/capinaut/workspace">Read the spec on GitHub</a>
+        <a class="btn glass" href="mailto:hello@capinaut.com">hello@capinaut.com</a>
+      </div>
+      <footer>
+        <div>
+          <a class="brand" href="/" aria-label="Capinaut home">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#0f2a2e"/><circle cx="32" cy="32" r="21" fill="none" stroke="#e8b04a" stroke-width="2.5" opacity=".55"/><path d="M32 9 39 32 32 55 25 32Z" fill="#f4efe6"/><path d="M32 9 39 32H25Z" fill="#e8b04a"/><circle cx="32" cy="32" r="3.2" fill="#0f2a2e"/></svg>
+            <span>Capinaut</span>
+          </a>
+          <p>Capinaut is maintained by the team behind <a href="https://ceewire.com" style="display:inline;text-decoration:underline">CEEWire</a>, which sells an optional paid data provider for Central and Eastern Europe and Turkey. Capinaut works fully without it.</p>
+          <p>Not affiliated with Anthropic or OpenAI. Claude Code and Codex are trademarks of their owners. Paintings are public-domain works.</p>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="https://github.com/capinaut/workspace">GitHub</a>
+          <a href="https://github.com/capinaut/workspace/blob/main/GLOSSARY.md">Glossary</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <a href="mailto:hello@capinaut.com">Email</a>
+          <a href="https://ceewire.com">CEEWire</a>
+        </div>
+      </footer>
+      <span class="credit k-end"></span>
+    </div>
   </section>
-
-  <footer>
-    <p>Capinaut is maintained by the team behind <a href="https://ceewire.com">CEEWire</a>, which sells an optional paid data provider for Central and Eastern Europe and Turkey. Capinaut works fully without it.</p>
-    <p>Not affiliated with Anthropic or OpenAI. Claude Code and Codex are trademarks of their owners.</p>
-    <p>Contact: <a href="mailto:hello@capinaut.com">hello@capinaut.com</a> · <a href="https://github.com/capinaut/workspace">github.com/capinaut</a></p>
-  </footer>
 </div>
+
 </body>
 </html>
